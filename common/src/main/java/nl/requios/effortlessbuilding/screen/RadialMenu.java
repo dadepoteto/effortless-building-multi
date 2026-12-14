@@ -88,7 +88,10 @@ public class RadialMenu extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		final int mouseX = graphics.mouseX();
+		final int mouseY = graphics.mouseY();
+		final float partialTicks = graphics.partialTicks();
 		BuildModeEnum currentBuildMode = BuildModes.CLIENT.getBuildMode();
 
 		graphics.pose().pushMatrix();
