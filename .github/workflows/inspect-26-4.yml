@@ -1,0 +1,26 @@
+name: Inspect
+on:
+  push:
+    branches: [26.4-port]
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Print Minecraft 26.4 API
+        run: |
+          curl -sSL -o client.jar https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar
+          J="javap -cp client.jar -public"
+          echo "=== BlockSoundSet ==="; $J net.minecraft.world.level.block.sounds.BlockSoundSet || true
+          echo "=== BlockSoundSets (first lines) ==="; $J net.minecraft.world.level.block.sounds.BlockSoundSets | head -8 || true
+          echo "=== BlockStateBase sound methods ==="; $J 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' | grep -i sound || true
+          echo "=== BlockItem sound methods ==="; $J net.minecraft.world.item.BlockItem | grep -i sound || true
+          echo "=== Level playLocalSound ==="; $J net.minecraft.world.level.Level | grep -i playLocalSound || true
+          echo "=== GuiPipeline ==="; $J net.minecraft.client.gui.GuiPipeline || true
+          echo "=== QuadInstance ==="; $J com.mojang.blaze3d.vertex.QuadInstance || true
+          echo "=== BlockQuadOutput ==="; $J net.minecraft.client.renderer.block.BlockQuadOutput || true
