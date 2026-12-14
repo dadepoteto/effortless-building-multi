@@ -11,7 +11,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import nl.requios.effortlessbuilding.utilities.BlockSoundHelper;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -166,23 +168,21 @@ public class BuildPipelineClient {
             CLIENT.processBlocks(blocks, player, action);
 
             if (blocks.firstPos != null && blocks.lastPos != null) {
-                SoundType soundType;
+                BlockState soundState;
                 if (action == BuildPipeline.BuildState.PLACING) {
                     var held = player.getMainHandItem();
                     BlockEntry firstEntry = blocks.get(blocks.firstPos);
                     if (firstEntry != null && firstEntry.blockState != null) {
-                        soundType = firstEntry.blockState.getSoundType();
+                        soundState = firstEntry.blockState;
                     } else {
-                        soundType = held.getItem() instanceof BlockItem blockItem
-                                ? blockItem.getBlock().defaultBlockState().getSoundType()
-                                : SoundType.STONE;
+                        soundState = held.getItem() instanceof BlockItem blockItem
+                                ? blockItem.getBlock().defaultBlockState()
+                                : Blocks.STONE.defaultBlockState();
                     }
-                    mc.level.playLocalSound(blocks.firstPos, soundType.getPlaceSound(), SoundSource.BLOCKS,
-                            soundType.getVolume(), soundType.getPitch(), false);
+                    BlockSoundHelper.play(mc.level, blocks.firstPos, soundState, false, 1.0f);
                 } else {
-                    soundType = mc.level.getBlockState(blocks.firstPos).getSoundType();
-                    mc.level.playLocalSound(blocks.firstPos, soundType.getBreakSound(), SoundSource.BLOCKS,
-                            soundType.getVolume(), soundType.getPitch(), false);
+                    soundState = mc.level.getBlockState(blocks.firstPos);
+                    BlockSoundHelper.play(mc.level, blocks.firstPos, soundState, true, 1.0f);
                 }
 
                 BlockPos intermediate = mode.instance.getIntermediatePos();
